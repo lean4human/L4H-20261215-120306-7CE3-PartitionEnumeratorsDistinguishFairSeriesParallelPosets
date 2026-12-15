@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Both ordinal-sum factors can have more than one element, either mark can occur, and disjoint unions may be disconnected.",
+      "clause": "original-question",
+      "conclusion": "The forward implication from equal enumerators to mark-preserving isomorphism is the distinguishing direction. The reverse implication follows by transporting partitions along the isomorphism.",
+      "definitions": "The source turns Theorem 4.4 into a question by replacing the singleton in Definition 4.2(c) and (d) with another member of the class. Its definition of labeled-poset isomorphism on page 599 is order isomorphism preserving the weak and strict covers.",
+      "dependencies": "The source locator is §5.1, journal page 611, paper.txt lines 993–996. Definition 4.2 and Theorem 4.4 give the construction and implication being generalized.",
+      "hypotheses": "Lines 38–39 require each input to be fair and all coefficients of the full enumerator to agree.",
+      "nonvacuity": "The singleton supplies members with equal enumerators, and ordinal sums of two two-element antichains supply additional fair members.",
+      "quantifiers": "Both labeled posets are arbitrary members of the fair class. Every finitely supported exponent is tested. The conclusion asks for one bijection that works for all pairs of vertices.",
+      "scope_and_credit": "Jean-Christophe Aval, Karimatou Djenabou and Peter R. W. McNamara ask this question. The supplied journal text places it before the paragraph beginning “For any class of posets” and §5.2. The supplied dossier concerns the paper’s separate Question 5.5 on orientation multisets. The pinned spans are README.md 5 and Target.lean 38–43.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The singleton has neither strict order pairs nor marked covers. In a sum, every left vertex precedes every right vertex, and exactly the pairs of left maximal and right minimal vertices are new covers.",
+      "clause": "labeled-posets",
+      "conclusion": "The stored order and strict-cover set determine the labeled-poset isomorphism class under the source convention. A numerical labeling realizing the marks exists for each generated representative.",
+      "definitions": "The two relations are strict poset order and the subset of covers with descending labels. A cover can be recovered from strict order by testing whether an intermediate vertex exists. The other covers are weak because the labels are distinct.",
+      "dependencies": "The label bijection and cover convention come from §2.2, journal pages 598–599. The explicit label shifts for the constructors appear on page 605.",
+      "hypotheses": "The proposition restricts both triples to fair members. The singleton and the three constructors establish strict partial order and valid cover marks inductively.",
+      "nonvacuity": "Given realizing labelings on the two factors, placing every left label below every right label realizes weak sums and also works for disjoint unions. Placing every left label above every right label realizes strict sums.",
+      "quantifiers": "For each generated triple of size n, the two stored relations describe ordered pairs of vertices in Fin n.",
+      "scope_and_credit": "This is the source authors’ convention for labeled posets viewed through their cover marks. The pinned spans are README.md 13 and Target.lean 4–24.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The least class starts at size one and both factors of each operation are nonempty. A strict or weak sum of two two-element antichains has two minima and two maxima. Its connected order and absence of a unique extremal vertex distinguish this example from the original singleton-sided class C.",
+      "clause": "least-fair-class",
+      "conclusion": "The intersection of these classes is exactly the evaluations of finite constructor expressions. Their evaluations are closed and every tested class contains them by induction. Each source construction can be encoded by the same expression, yielding a representative of its mark-preserving isomorphism class. Coefficients and the conclusion are invariant under changing representatives.",
+      "definitions": "The three Option Bool values none, some false and some true encode disjoint union, weak ordinal sum and strict ordinal sum. The constructor shifts the right block, preserves internal orders and marks, and adds all left-to-right order pairs in either ordinal sum. The extra strict marks in the strict sum are exactly the new covers, identified by maximality on the left and minimality on the right.",
+      "dependencies": "Definition 4.2(a) and (b) supply the base and disjoint union. The ordinal sums are defined on page 605, and §5.1 changes parts (c) and (d) to admit two arbitrary members.",
+      "hypotheses": "A class tested by fair must contain the singleton and be closed under all three binary constructors.",
+      "nonvacuity": "The singleton is an expression, and evaluating expressions with arbitrary finite nesting of the three constructors gives additional members.",
+      "quantifiers": "The predicate ranges over every class of triples containing the singleton and closed under combine for every mode and every pair of class members.",
+      "scope_and_credit": "Theorem 4.4 of Aval, Djenabou and McNamara establishes the singleton-sided case. The fair series-parallel question in §5.1 enlarges that class. The pinned spans are README.md 15 and Target.lean 6–30.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An exponent of incorrect total degree gives an empty subtype. The two-element weak chain contributes to the square of one variable, while the two-element strict chain gives zero for that coefficient.",
+      "clause": "partition-enumerator",
+      "conclusion": "The counted subtype consists exactly of the partitions contributing to the chosen monomial. Each map counted uses only the finite support of the exponent, so its Nat.card gives the ordinary finite count.",
+      "definitions": "The enumerator sums the product of one variable per vertex over admissible partitions. The multiplicity of color c is the cardinality of its fiber, which is the exponent of the variable indexed by c + 1.",
+      "dependencies": "Definition 2.3 and its cover formulation appear on pages 598–599. In Equation (3), grouping the factors of the per-vertex product by equal colors gives the displayed powers.",
+      "hypotheses": "The order inequalities require nondecrease on all strict order pairs and strict increase on the stored strict covers. In a finite poset, chaining cover inequalities yields nondecrease on all comparable pairs. If a comparable pair has descending labels, a saturated chain between its endpoints has a descending cover, which forces the required strict increase.",
+      "nonvacuity": "Assigning distinct positive integers in the order of a linear extension meets every strict and weak constraint and yields a monomial with positive coefficient. On a singleton each variable has coefficient one.",
+      "quantifiers": "For a fixed finite input and exponent, the subtype ranges over all functions from its vertices to the natural numbers. Each natural number c represents the positive color c + 1.",
+      "scope_and_credit": "The English and Chinese assumptions in request.json give identical displayed enumerator equations and the same positive-color and cover constraints. The pinned README supplies the English formula quoted here. The pinned spans are README.md 17–18 and Target.lean 31–37.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero exponent is included and has coefficient zero for fair inputs, which all have positive size. The universal quantifier includes arbitrarily high variable indices.",
+      "clause": "full-coefficient-equality",
+      "conclusion": "Agreement of these functions is precisely equality of the full partition enumerators in the original question.",
+      "definitions": "A monomial in the countably many variables is determined by its finitely supported nonnegative exponent function. Index c on the Lean side corresponds to variable x with index c + 1 in the manuscript.",
+      "dependencies": "The coefficient definition at Target.lean lines 31–37 implements Equation (3) via fiber multiplicities. The theorem wording at paper.txt lines 718–722 compares the enumerators themselves.",
+      "hypotheses": "Coefficient agreement applies to the two fair inputs over the same exponent domain.",
+      "nonvacuity": "A fair object has the same coefficients as itself. Two singletons can be compared on an exponent supported at any chosen color.",
+      "quantifiers": "The premise compares coefficients for every exponent in Finsupp ℕ ℕ.",
+      "scope_and_credit": "The English and Chinese questions in request.json give the same literal equality of the two enumerators. This is the unspecialized invariant in §5.1. The pinned spans are README.md 19 and Target.lean 38–39.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The unique singleton bijection satisfies the pair conditions. On two-element chains, changing the sole cover from weak to strict makes the second equivalence fail even though the first holds.",
+      "clause": "mark-preserving-isomorphism",
+      "conclusion": "The equivalence is exactly a poset isomorphism preserving both kinds of cover mark. Every such isomorphism gives the displayed equivalences on the two Fin vertex sets.",
+      "definitions": "The first equivalence preserves and reflects strict order. An order isomorphism preserves covers because an intermediate vertex exists on one side exactly when its image or preimage gives one on the other side. The second equivalence preserves and reflects the strict marks, so it also preserves the weak marks on the complementary covers.",
+      "dependencies": "The labeled-poset isomorphism convention is stated on page 599, and the distinguishing conclusion follows the form of Theorem 4.4 on page 606.",
+      "hypotheses": "Both inputs are fair, so the stored marked relation consists of strict covers of the stored order.",
+      "nonvacuity": "The identity equivalence meets both conditions for every fair input compared with itself.",
+      "quantifiers": "There exists a single equivalence of finite vertex types with both displayed equivalences holding for every ordered pair.",
+      "scope_and_credit": "The source definition identifies labeled posets by their cover marks under an order isomorphism. The Chinese question likewise asks for preservation of the strict or weak mark on each cover. The pinned spans are README.md 5 and Target.lean 40–43.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7c6f83023765e218556825f9dff7112c6964f3d8cb5b1aef6d2398c0cbeebdff",
+  "repository": "lean4human/L4H-20261215-120306-7CE3-PartitionEnumeratorsDistinguishFairSeriesParallelPosets",
+  "reviewer_operation": "site-review-mFlZfp9BdKblS0IiUf64zV_hEjU9tqQIJ2wfVZ7mCnU",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "On journal page 611 the source gives the replacement of the singleton operand in Definition 4.2(c) and (d), then explicitly asks whether Theorem 4.4 extends. Keeping parts (a) and (b) gives precisely the singleton and disjoint union clauses. After replacement, parts (c) and (d) impose the weak and strict ordinal sums on any ordered pair of members. The distinguishing direction of Theorem 4.4 is equality of the full enumerator implying labeled-poset isomorphism. Definition 2.3, the cover-mark convention and Equation (3) provide all the remaining definitions. The finite constructor representatives, the color shift and the two preserved relations account for those definitions in the target. The pinned excerpts cover the whole question and each mathematical definition and condition needed to read it. The bilingual equations were verified in request.json. The journal text identifies the paragraph by §5.1 and page 611. The orientation-multiset dossier belongs to Question 5.5.",
+  "source_digest": "4c1494c348295ce7844b1b956d78da02b0d80e760505fe252d0dab1179b54e29",
+  "target_id": "proposition"
+}

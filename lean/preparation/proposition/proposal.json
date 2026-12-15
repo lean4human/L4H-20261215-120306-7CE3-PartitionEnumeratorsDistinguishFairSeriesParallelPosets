@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $(P,\\omega)$ and $(Q,\\eta)$ be any two fair series-parallel labeled posets. If their full partition enumerators satisfy $K_{(P,\\omega)}(\\mathbf{x})=K_{(Q,\\eta)}(\\mathbf{x})$, must there be a poset isomorphism from $P$ to $Q$ that preserves the strict or weak mark on each cover?",
+      "id": "original-question",
+      "lean_fragment": "  ∀ P Q : PosetData, fair P → fair Q →\n    (∀ exponent : Finsupp ℕ ℕ, coefficient P exponent = coefficient Q exponent) →\n    ∃ e : Fin P.1 ≃ Fin Q.1,\n      ∀ i j : Fin P.1,\n        (P.2.1 i.val j.val ↔ Q.2.1 (e i).val (e j).val) ∧\n        (P.2.2 i.val j.val ↔ Q.2.2 (e i).val (e j).val)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A labeled poset consists of a finite poset $P$ and a bijection $\\omega:P\\to\\{1,\\ldots,|P|\\}$. A cover $u\\lessdot_P v$ is strict when $\\omega(u)>\\omega(v)$ and weak otherwise.",
+      "id": "labeled-posets",
+      "lean_fragment": "  -- The fields are the size, the strict order, and the marked strict covers.\n  let PosetData := ℕ × (ℕ → ℕ → Prop) × (ℕ → ℕ → Prop)\n  let singleton : PosetData := (1, (fun _ _ => False), (fun _ _ => False))\n  -- The modes are disjoint union, weak ordinal sum, and strict ordinal sum.\n  let combine : Option Bool → PosetData → PosetData → PosetData :=\n    fun mode P Q =>\n      let n := P.1\n      let m := Q.1\n      let fromLeftToRight : ℕ → ℕ → Prop :=\n        fun i j => i < n ∧ n ≤ j ∧ j < n + m\n      let within : (ℕ → ℕ → Prop) → (ℕ → ℕ → Prop) → ℕ → ℕ → Prop :=\n        fun left right i j =>\n          (i < n ∧ j < n ∧ left i j) ∨\n            (n ≤ i ∧ i < n + m ∧ n ≤ j ∧ j < n + m ∧ right (i - n) (j - n))\n      (n + m,\n        (fun i j => within P.2.1 Q.2.1 i j ∨ (mode ≠ none ∧ fromLeftToRight i j)),\n        (fun i j =>\n          within P.2.2 Q.2.2 i j ∨\n            (mode = some true ∧ fromLeftToRight i j ∧\n              (∀ k : ℕ, k < n → ¬ P.2.1 i k) ∧\n              (∀ k : ℕ, k < m → ¬ Q.2.1 k (j - n)))))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The fair series-parallel labeled posets form the smallest class, taken up to poset isomorphism preserving the cover marks, that contains the singleton and is closed under disjoint union, weak ordinal sum, and strict ordinal sum of any two members. Disjoint union retains the order and the cover marks inside each factor. An ordinal sum retains these data and puts every element of the first factor below every element of the second. Its new covers go from each maximal element of the first factor to each minimal element of the second. They are all weak in the weak sum and all strict in the strict sum.",
+      "id": "least-fair-class",
+      "lean_fragment": "  let singleton : PosetData := (1, (fun _ _ => False), (fun _ _ => False))\n  -- The modes are disjoint union, weak ordinal sum, and strict ordinal sum.\n  let combine : Option Bool → PosetData → PosetData → PosetData :=\n    fun mode P Q =>\n      let n := P.1\n      let m := Q.1\n      let fromLeftToRight : ℕ → ℕ → Prop :=\n        fun i j => i < n ∧ n ≤ j ∧ j < n + m\n      let within : (ℕ → ℕ → Prop) → (ℕ → ℕ → Prop) → ℕ → ℕ → Prop :=\n        fun left right i j =>\n          (i < n ∧ j < n ∧ left i j) ∨\n            (n ≤ i ∧ i < n + m ∧ n ≤ j ∧ j < n + m ∧ right (i - n) (j - n))\n      (n + m,\n        (fun i j => within P.2.1 Q.2.1 i j ∨ (mode ≠ none ∧ fromLeftToRight i j)),\n        (fun i j =>\n          within P.2.2 Q.2.2 i j ∨\n            (mode = some true ∧ fromLeftToRight i j ∧\n              (∀ k : ℕ, k < n → ¬ P.2.1 i k) ∧\n              (∀ k : ℕ, k < m → ¬ Q.2.1 k (j - n)))))\n  -- Membership in every class closed under the constructors gives the least class.\n  let fair : PosetData → Prop :=\n    fun P =>\n      ∀ S : PosetData → Prop, S singleton →\n        (∀ (mode : Option Bool) (A B : PosetData), S A → S B → S (combine mode A B)) →\n        S P",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a labeled poset $(P,\\omega)$, let $f$ range over all maps $P\\to\\mathbb{Z}_{>0}$ that are nondecreasing along each cover and strictly increasing along each strict cover. The partition enumerator is\n$$K_{(P,\\omega)}(\\mathbf{x})=\\sum_f\\prod_{u\\in P}x_{f(u)}.$$",
+      "id": "partition-enumerator",
+      "lean_fragment": "  -- Color c represents the positive integer c + 1.\n  let coefficient : PosetData → Finsupp ℕ ℕ → ℕ :=\n    fun P exponent =>\n      Nat.card {f : Fin P.1 → ℕ //\n        (∀ i j : Fin P.1,\n          (P.2.1 i.val j.val → f i ≤ f j) ∧ (P.2.2 i.val j.val → f i < f j)) ∧\n        (∀ c : ℕ, Nat.card {i : Fin P.1 // f i = c} = exponent c)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Equality of enumerators means equality of the coefficient of every monomial in the variables $x_1,x_2,\\ldots$.",
+      "id": "full-coefficient-equality",
+      "lean_fragment": "  ∀ P Q : PosetData, fair P → fair Q →\n    (∀ exponent : Finsupp ℕ ℕ, coefficient P exponent = coefficient Q exponent) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "must there be a poset isomorphism from $P$ to $Q$ that preserves the strict or weak mark on each cover?",
+      "id": "mark-preserving-isomorphism",
+      "lean_fragment": "    ∃ e : Fin P.1 ≃ Fin Q.1,\n      ∀ i j : Fin P.1,\n        (P.2.1 i.val j.val ↔ Q.2.1 (e i).val (e j).val) ∧\n        (P.2.2 i.val j.val ↔ Q.2.2 (e i).val (e j).val)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f6b9b2204df065172dc6f8e30cdf6a222b4c05c6",
+  "reading": {
+    "en": {
+      "contribution": "Section 5.1 asks whether equality of the full partition enumerators of two fair series-parallel labeled posets implies a cover-mark-preserving order isomorphism. In this class both factors of either ordinal sum may be arbitrary members.",
+      "credit": "Jean-Christophe Aval, Karimatou Djenabou and Peter R. W. McNamara posed the question on journal page 611. Their Theorem 4.4 proves the result for the class with a singleton on one side of each ordinal sum. Section 3.2 credits Ricky Ini Liu and Michael Weselcouch, Theorem 5.2, for the all-weak series-parallel case.",
+      "motivation": "The partition enumerator records the admissible maps from a finite poset to positive integers, with weak or strict inequalities specified along its covers. The question asks how much information about the poset and its cover marks survives this count.",
+      "statement": "Let $(P,\\omega)$ and $(Q,\\eta)$ be any two fair series-parallel labeled posets. If their full partition enumerators satisfy $K_{(P,\\omega)}(\\mathbf{x})=K_{(Q,\\eta)}(\\mathbf{x})$, must there be a poset isomorphism from $P$ to $Q$ that preserves the strict or weak mark on each cover?",
+      "title": "Do partition enumerators distinguish fair series-parallel posets?"
+    },
+    "zh": {
+      "contribution": "第 5.1 节询问，若两个公平串并联有标号偏序的完整配分枚举函数相等，是否存在保留覆盖边标记的偏序同构。该类允许弱序和与严格序和的两个因子都是任意类内对象。",
+      "credit": "Jean-Christophe Aval、Karimatou Djenabou 和 Peter R. W. McNamara 在期刊第 611 页提出该问题。他们的定理 4.4 证明了每次序和均有一侧为单点的情形。第 3.2 节引述 Ricky Ini Liu 和 Michael Weselcouch 的定理 5.2，说明全弱标记的串并联情形已经解决。",
+      "motivation": "配分枚举函数对从有限偏序到正整数的映射计数，每条覆盖边的标记决定沿该边须满足弱不等式还是严格不等式。问题在于这种计数保留了多少有关偏序及其覆盖边标记的信息。",
+      "statement": "设 $(P,\\omega)$ 和 $(Q,\\eta)$ 是任意两个公平串并联有标号偏序。若它们的完整配分枚举函数满足 $K_{(P,\\omega)}(\\mathbf{x})=K_{(Q,\\eta)}(\\mathbf{x})$，是否一定存在从 $P$ 到 $Q$ 的偏序同构，保留每条覆盖边的严格或弱标记？",
+      "title": "配分枚举函数能否区分公平串并联偏序？"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-120306-7CE3-PartitionEnumeratorsDistinguishFairSeriesParallelPosets",
+  "review_scope": {
+    "boundary_cases": "The singleton starts the class. Both ordinal sums permit arbitrarily large nonempty factors. Empty supports and exponents of the wrong degree give zero coefficients. The uniform cross-cover marks apply even when several left maximal and right minimal vertices produce new covers.",
+    "correspondence": {
+      "conclusion": "The two vertex sets admit an equivalence preserving and reflecting both strict order and strict covers.",
+      "correspondence": "Finite constructor expressions give exactly the generated marked posets up to order isomorphism preserving the marks. Positive colors and natural-number indices correspond by adding one, and the finite fibers give the same monomial coefficients. In the request the English and Chinese statements use identical equality and enumerator formulas, and the English mathematical text matches the pinned README.",
+      "definitions": "The target stores size, strict order and strict covers. It uses the least class generated by the singleton, disjoint union and the two ordinal sums. Weak covers are recoverable from order and the strict covers.",
+      "hypotheses": "Both input triples belong to the generated class and their full coefficient functions agree.",
+      "reviewer": "site-review-mFlZfp9BdKblS0IiUf64zV_hEjU9tqQIJ2wfVZ7mCnU",
+      "scope": "This is a source and target correspondence review of revision 1. The pinned quotations cover the English README and the Lean target. The Chinese statement and definitions were checked in request.json. The supplied dossier addresses Question 5.5 and supplies no evidence about the answer to the §5.1 question.",
+      "source_statement": "The explicit fair series-parallel question is in §5.1 on journal page 611 of Quasisymmetric functions distinguishing trees (DOI 10.5802/alco.273). It asks “Does the analogue of Theorem 4.4 hold?” after modifying Definition 4.2(c) and (d)."
+    },
+    "dependencies": "The mathematical correspondence uses Definition 2.3 and Equation (3) on pages 598–599, the ordinal sums and Definition 4.2 on page 605, Theorem 4.4 on page 606, and the extension in §5.1 on page 611. The target file imports Mathlib and defines its predicate and coefficient function locally. This review is based on source text and target inspection.",
+    "domains": "Generated finite marked posets with nonempty vertex sets, positive-integer partitions, all finitely supported monomial exponents, and equivalences of finite vertex sets.",
+    "nonvacuity": "Singletons and arbitrary finite constructor expressions supply fair inputs. Linear extensions give admissible partitions, and identical inputs furnish instances of the equality premise.",
+    "preparer": "site-publication-f6b9b2204df065172dc6f8e30cdf6a222b4c05c6",
+    "reviewer": "site-review-mFlZfp9BdKblS0IiUf64zV_hEjU9tqQIJ2wfVZ7mCnU",
+    "source_sha256": "4c1494c348295ce7844b1b956d78da02b0d80e760505fe252d0dab1179b54e29",
+    "target_digest": "4a78159cba13ca9dea37ed8ba2ed86c3207569dd19fa372c81b1eb1fd78de88a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jean-Christophe Aval",
+      "Karimatou Djenabou",
+      "Peter R. W. McNamara"
+    ],
+    "locator": "Section Five, subsection One, journal page 611. The paragraph proposing fair series-parallel posets and asking whether the analogue of Theorem Four dot Four holds.",
+    "path": "README.md",
+    "prior_credit": "Aval, Djenabou, and McNamara proved the distinguishing property when one factor of each ordinal sum is a singleton. Liu and Weselcouch proved the case in which every cover is weak.",
+    "revision": "f6b9b2204df065172dc6f8e30cdf6a222b4c05c6",
+    "sha256": "4c1494c348295ce7844b1b956d78da02b0d80e760505fe252d0dab1179b54e29"
+  },
+  "source_digest": "4c1494c348295ce7844b1b956d78da02b0d80e760505fe252d0dab1179b54e29",
+  "sources": {
+    "README.md": {
+      "sha256": "4c1494c348295ce7844b1b956d78da02b0d80e760505fe252d0dab1179b54e29"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  -- The fields are the size, the strict order, and the marked strict covers.\n  let PosetData := ℕ × (ℕ → ℕ → Prop) × (ℕ → ℕ → Prop)\n  let singleton : PosetData := (1, (fun _ _ => False), (fun _ _ => False))\n  -- The modes are disjoint union, weak ordinal sum, and strict ordinal sum.\n  let combine : Option Bool → PosetData → PosetData → PosetData :=\n    fun mode P Q =>\n      let n := P.1\n      let m := Q.1\n      let fromLeftToRight : ℕ → ℕ → Prop :=\n        fun i j => i < n ∧ n ≤ j ∧ j < n + m\n      let within : (ℕ → ℕ → Prop) → (ℕ → ℕ → Prop) → ℕ → ℕ → Prop :=\n        fun left right i j =>\n          (i < n ∧ j < n ∧ left i j) ∨\n            (n ≤ i ∧ i < n + m ∧ n ≤ j ∧ j < n + m ∧ right (i - n) (j - n))\n      (n + m,\n        (fun i j => within P.2.1 Q.2.1 i j ∨ (mode ≠ none ∧ fromLeftToRight i j)),\n        (fun i j =>\n          within P.2.2 Q.2.2 i j ∨\n            (mode = some true ∧ fromLeftToRight i j ∧\n              (∀ k : ℕ, k < n → ¬ P.2.1 i k) ∧\n              (∀ k : ℕ, k < m → ¬ Q.2.1 k (j - n)))))\n  -- Membership in every class closed under the constructors gives the least class.\n  let fair : PosetData → Prop :=\n    fun P =>\n      ∀ S : PosetData → Prop, S singleton →\n        (∀ (mode : Option Bool) (A B : PosetData), S A → S B → S (combine mode A B)) →\n        S P\n  -- Color c represents the positive integer c + 1.\n  let coefficient : PosetData → Finsupp ℕ ℕ → ℕ :=\n    fun P exponent =>\n      Nat.card {f : Fin P.1 → ℕ //\n        (∀ i j : Fin P.1,\n          (P.2.1 i.val j.val → f i ≤ f j) ∧ (P.2.2 i.val j.val → f i < f j)) ∧\n        (∀ c : ℕ, Nat.card {i : Fin P.1 // f i = c} = exponent c)}\n  ∀ P Q : PosetData, fair P → fair Q →\n    (∀ exponent : Finsupp ℕ ℕ, coefficient P exponent = coefficient Q exponent) →\n    ∃ e : Fin P.1 ≃ Fin Q.1,\n      ∀ i j : Fin P.1,\n        (P.2.1 i.val j.val ↔ Q.2.1 (e i).val (e j).val) ∧\n        (P.2.2 i.val j.val ↔ Q.2.2 (e i).val (e j).val)\n",
+    "state": "preparing",
+    "target_digest": "4a78159cba13ca9dea37ed8ba2ed86c3207569dd19fa372c81b1eb1fd78de88a"
+  },
+  "target_id": "proposition"
+}
