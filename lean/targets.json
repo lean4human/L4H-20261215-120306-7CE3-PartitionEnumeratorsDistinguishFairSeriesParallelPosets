@@ -9,5 +9,35 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261215-120306-7CE3-PartitionEnumeratorsDistinguishFairSeriesParallelPosets",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "4a78159cba13ca9dea37ed8ba2ed86c3207569dd19fa372c81b1eb1fd78de88a",
+      "source": {
+        "revision": "f6b9b2204df065172dc6f8e30cdf6a222b4c05c6",
+        "path": "README.md",
+        "sha256": "4c1494c348295ce7844b1b956d78da02b0d80e760505fe252d0dab1179b54e29",
+        "authors": [
+          "Jean-Christophe Aval",
+          "Karimatou Djenabou",
+          "Peter R. W. McNamara"
+        ],
+        "locator": "Section Five, subsection One, journal page 611. The paragraph proposing fair series-parallel posets and asking whether the analogue of Theorem Four dot Four holds.",
+        "prior_credit": "Aval, Djenabou, and McNamara proved the distinguishing property when one factor of each ordinal sum is a singleton. Liu and Weselcouch proved the case in which every cover is weak."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $(P,\\omega)$ and $(Q,\\eta)$ be any two fair series-parallel labeled posets. If their full partition enumerators satisfy $K_{(P,\\omega)}(\\mathbf{x})=K_{(Q,\\eta)}(\\mathbf{x})$, must there be a poset isomorphism from $P$ to $Q$ that preserves the strict or weak mark on each cover?",
+          "title": "Do partition enumerators distinguish fair series-parallel posets?",
+          "value": "This asks whether the full partition enumerator determines a recursively built series-parallel poset together with its weak and strict cover marks when both factors of an ordinal sum may have several elements."
+        },
+        "zh": {
+          "statement": "设 $(P,\\omega)$ 和 $(Q,\\eta)$ 是任意两个公平串并联有标号偏序。若它们的完整配分枚举函数满足 $K_{(P,\\omega)}(\\mathbf{x})=K_{(Q,\\eta)}(\\mathbf{x})$，是否一定存在从 $P$ 到 $Q$ 的偏序同构，保留每条覆盖边的严格或弱标记？",
+          "title": "配分枚举函数能否区分公平串并联偏序？",
+          "value": "这道题询问，当序和的两块都可以含有多个元素时，完整配分枚举函数能否恢复递归构造的串并联偏序及其覆盖边的严格与弱标记。"
+        }
+      }
+    }
+  }
 }
